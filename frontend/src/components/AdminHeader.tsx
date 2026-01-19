@@ -3,11 +3,11 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 const titleMap: Record<string, string> = {
   '/admin': 'Dashboard',
-  '/admin/invoices': 'Factures',
-  '/admin/invoices/new': 'Nouvelle facture',
+  '/admin/invoices': 'Customer Invoices',
+  '/admin/invoices/new': 'New invoice',
   '/admin/clients': 'Clients',
-  '/admin/payments': 'Paiements',
-  '/admin/settings': 'Parametres',
+  '/admin/payments': 'Payments',
+  '/admin/settings': 'Settings',
 };
 
 const AdminHeader = () => {
@@ -28,10 +28,10 @@ const AdminHeader = () => {
   return (
     <header className="flex flex-col gap-4 border-b border-white/60 bg-white/70 px-6 py-5 backdrop-blur-xl md:flex-row md:items-center md:justify-between">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-ink-500">
-          Espace administrateur
+        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">
+          Admin workspace
         </p>
-        <h1 className="font-display text-2xl font-semibold text-ink-900">
+        <h1 className="font-display text-2xl font-semibold text-slate-900">
           {title}
         </h1>
       </div>
@@ -49,7 +49,7 @@ const AdminHeader = () => {
             <p className="text-sm font-semibold text-slate-900">
               Amel Dabbabi
             </p>
-            <p className="text-xs text-slate-500">Administratrice</p>
+            <p className="text-xs text-slate-500">Administrator</p>
           </div>
           <span className="text-xs text-slate-400">▾</span>
         </button>
@@ -61,14 +61,14 @@ const AdminHeader = () => {
               onClick={() => navigate('/admin/settings')}
               className="w-full rounded-xl px-3 py-2 text-left font-medium text-slate-600 hover:bg-slate-100"
             >
-              Parametres
+              Settings
             </button>
             <button
               type="button"
               onClick={handleLogout}
               className="w-full rounded-xl px-3 py-2 text-left font-medium text-rose-600 hover:bg-rose-50"
             >
-              Se deconnecter
+              Sign out
             </button>
           </div>
         ) : null}

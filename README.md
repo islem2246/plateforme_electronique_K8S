@@ -84,6 +84,8 @@ npm run build
 Puis (si vous utilisez Docker) :
 
 ```bash
+# Utilise l'image runtime avec le build local (pas de npm ci dans Docker)
+docker build -f Dockerfile.runtime -t plateforme-frontend:latest .
 docker compose up -d --build frontend
 ```
 

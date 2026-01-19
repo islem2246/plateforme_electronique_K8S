@@ -46,7 +46,7 @@ const Dashboard = () => {
       } catch (err) {
         if (!isMounted) return;
         setError(
-          "Impossible de charger les donnees via l'API Gateway. Affichage en mode hors ligne."
+          'Unable to load data from the API Gateway. Showing offline mode.'
         );
       } finally {
         if (isMounted) setLoading(false);
@@ -71,10 +71,10 @@ const Dashboard = () => {
     ).size;
 
     return [
-      { label: 'Factures', value: totalInvoices.toString() },
-      { label: 'Paiements', value: totalPayments.toString() },
-      { label: 'Clients', value: uniqueClients.toString() },
-      { label: "Chiffre d'affaires", value: formatCurrency(revenue) },
+      { label: 'Invoices', value: totalInvoices.toString() },
+      { label: 'Payments', value: totalPayments.toString() },
+      { label: 'Customers', value: uniqueClients.toString() },
+      { label: 'Revenue', value: formatCurrency(revenue) },
     ];
   }, [invoicePage, invoices, payments]);
 
@@ -150,7 +150,7 @@ const Dashboard = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-semibold text-slate-500">
-                Revenus 6 derniers mois
+                Revenue over the last 6 months
               </p>
               <p className="font-display text-2xl font-semibold text-ink-900">
                 {formatCurrency(
@@ -196,9 +196,9 @@ const Dashboard = () => {
         </div>
 
         <div className="rounded-3xl border border-white/80 bg-gradient-to-br from-white via-white to-ink-50 p-6 shadow-card">
-          <p className="text-sm font-semibold text-slate-500">
-            Activite rapide
-          </p>
+              <p className="text-sm font-semibold text-slate-500">
+                Quick activity
+              </p>
           <div className="mt-6 space-y-4">
             {[
               {

@@ -5,22 +5,22 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   [
     'flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition',
     isActive
-      ? 'bg-ink-500 text-white shadow-soft'
-      : 'text-slate-600 hover:bg-white hover:text-ink-700',
+      ? 'bg-gradient-to-r from-emerald-500 to-sky-500 text-white shadow-soft'
+      : 'text-slate-600 hover:bg-white/80 hover:text-slate-900',
   ].join(' ');
 
 const Sidebar = () => {
   return (
-    <aside className="w-full max-w-[260px] border-r border-white/40 bg-white/60 p-6 backdrop-blur-xl lg:min-h-screen">
+    <aside className="w-full max-w-[270px] border-r border-white/50 bg-white/70 p-6 backdrop-blur-xl lg:min-h-screen">
       <div className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-card">
-        <div className="grid h-10 w-10 place-items-center rounded-xl bg-ink-500 text-white">
+        <div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-emerald-500 to-sky-500 text-white">
           PE
         </div>
         <div>
-          <p className="font-display text-sm font-semibold text-ink-900">
-            Plateforme
+          <p className="font-display text-sm font-semibold text-slate-900">
+            Platform
           </p>
-          <p className="text-xs text-slate-500">Paiement electronique</p>
+          <p className="text-xs text-slate-500">Electronic payments</p>
         </div>
       </div>
 
@@ -29,25 +29,22 @@ const Sidebar = () => {
           Dashboard
         </NavLink>
         <NavLink to="/admin/invoices" className={navLinkClass}>
-          Factures
-        </NavLink>
-        <NavLink to="/admin/clients" className={navLinkClass}>
-          Clients
+          Customer Invoices
         </NavLink>
         <NavLink to="/admin/payments" className={navLinkClass}>
-          Paiements
+          Payments
         </NavLink>
         <NavLink to="/admin/settings" className={navLinkClass}>
-          Parametres
+          Settings
         </NavLink>
       </nav>
 
       <div className="mt-10 rounded-2xl border border-white/70 bg-white/70 p-4 text-sm text-slate-600">
-        <p className="font-semibold text-ink-800">Astuce du jour</p>
-        <p className="mt-2">
-          Centralisez vos factures et vos paiements pour un suivi en temps
-          reel.
-        </p>
+        <img
+          src="/logo.jpg"
+          alt="Plateforme Electronique logo"
+          className="mx-auto h-16 w-auto object-contain"
+        />
       </div>
     </aside>
   );

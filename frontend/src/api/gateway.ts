@@ -1,8 +1,18 @@
 const rawBase =
   process.env.REACT_APP_API_URL?.trim() ||
-  process.env.REACT_APP_API_BASE_URL?.trim() ||
-  'http://localhost:8080';
-const API_BASE = rawBase.replace(/\/+$/, '').replace(/\/api$/, '');
+  process.env.REACT_APP_API_BASE_URL?.trim();
+const fallbackBase =
+  typeof window !== 'undefined' ? window.location.origin : 'http://localhost:8080';
+const baseCandidate = rawBase && rawBase.length ? rawBase : fallbackBase;
+const API_BASE = baseCandidate.replace(/\/+$/, '').replace(/\/api$/, '');
+const apiBaseForUrl =
+  API_BASE && API_BASE.length
+    ? API_BASE
+    : typeof window !== 'undefined'
+      ? window.location.origin
+      : 'http://localhost:8080';
+
+const buildApiUrl = (path: string) => new URL(path, apiBaseForUrl).toString();
 
 export type InvoiceStatus =
   | 'DRAFT'
@@ -93,7 +103,7 @@ export const getInvoices = async ({
   page?: number;
   size?: number;
 }): Promise<InvoicePage> => {
-  const url = new URL(`${API_BASE}/api/invoices`);
+  const url = new URL('/api/invoices', apiBaseForUrl);
   url.searchParams.set('ownerUserId', ownerUserId);
   url.searchParams.set('page', String(page));
   url.searchParams.set('size', String(size));
@@ -108,7 +118,7 @@ export const getInvoices = async ({
 
 export const getPayments = async (): Promise<Payment[]> => {
   return parseJson<Payment[]>(
-    await fetch(`${API_BASE}/api/payments`, {
+    await fetch(buildApiUrl('/api/payments'), {
       headers: {
         ...getAuthHeaders(),
       },
@@ -120,7 +130,7 @@ export const createInvoice = async (
   payload: InvoicePayload
 ): Promise<Invoice> => {
   return parseJson<Invoice>(
-    await fetch(`${API_BASE}/api/invoices`, {
+    await fetch(buildApiUrl('/api/invoices'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
