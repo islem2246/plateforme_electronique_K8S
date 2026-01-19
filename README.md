@@ -11,6 +11,270 @@
 
 ---
 
+## 🧩 Composants
+
+### 1. Frontend (Présentation)
+
+| Composant | Image | Taille | Rôle |
+|-----------|-------|--------|------|
+| frontend | plateforme-frontend:latest | 49.4MB | Interface utilisateur admin |
+
+### 2. API Gateway (Point d'entrée)
+
+| Composant | Image | Taille | Rôle |
+|-----------|-------|--------|------|
+| api-gateway | plateforme-gateway:latest | 256MB | Routage, load balancing, sécurité |
+
+### 3. Service Discovery
+
+| Composant | Image | Taille | Rôle |
+|-----------|-------|--------|------|
+| eureka-server | plateforme-eureka:latest | 260MB | Enregistrement et découverte des services |
+
+### 4. Microservices métier
+
+| Service | Image | Taille | Rôle |
+|---------|-------|--------|------|
+| user-auth-service | plateforme-userauth:latest | 301MB | Authentification, gestion utilisateurs |
+| invoice-service | plateforme-invoice:latest | 294MB | Gestion des factures |
+| payment-service | plateforme-payment:latest | 293MB | Traitement des paiements |
+| subscription-service | plateforme-subscription:latest | 284MB | Gestion des abonnements |
+| notification-service | plateforme-notification:latest | 206MB | Envoi de notifications/emails |
+| signature-service | plateforme-signature:latest | 206MB | Signature électronique |
+
+### 5. Infrastructure
+
+| Composant | Image | Taille | Rôle |
+|-----------|-------|--------|------|
+| postgresql | postgres:15-alpine | 274MB | Base de données relationnelle |
+| redis | redis:7-alpine | 41.4MB | Cache et sessions |
+| keycloak | quay.io/keycloak/keycloak:22.0 | 443MB | Identity & Access Management (SSO) |
+
+---
+
+## 🗂️ Structure des fichiers
+
+```
+plateforme_electronique_k8s/
+│
+├── namespace.yaml
+│
+├── infrastructure/
+│   ├── postgresql/
+│   │   ├── deployment.yaml
+│   │   ├── service.yaml
+│   │   ├── configmap.yaml
+│   │   └── pvc.yaml
+│   │
+│   ├── redis/
+│   │   ├── deployment.yaml
+│   │   ├── service.yaml
+│   │   └── pvc.yaml
+│   │
+│   └── keycloak/
+│       ├── deployment.yaml
+│       ├── service.yaml
+│       └── configmap.yaml
+│
+├── discovery/
+│   └── eureka-server/
+│       ├── deployment.yaml
+│       └── service.yaml
+│
+├── gateway/
+│   └── api-gateway/
+│       ├── deployment.yaml
+│       ├── service.yaml
+│       └── configmap.yaml
+│
+├── services/
+│   ├── user-auth-service/
+│   │   ├── deployment.yaml
+│   │   ├── service.yaml
+│   │   └── configmap.yaml
+│   │
+│   ├── invoice-service/
+│   │   ├── deployment.yaml
+│   │   ├── service.yaml
+│   │   └── configmap.yaml
+│   │
+│   ├── payment-service/
+│   │   ├── deployment.yaml
+│   │   ├── service.yaml
+│   │   └── configmap.yaml
+│   │
+│   ├── subscription-service/
+│   │   ├── deployment.yaml
+│   │   ├── service.yaml
+│   │   └── configmap.yaml
+│   │
+│   ├── notification-service/
+│   │   ├── deployment.yaml
+│   │   ├── service.yaml
+│   │   └── configmap.yaml
+│   │
+│   └── signature-service/
+│       ├── deployment.yaml
+│       ├── service.yaml
+│       └── configmap.yaml
+│
+├── frontend/
+│   ├── deployment.yaml
+│   ├── service.yaml
+│   └── configmap.yaml
+│
+├── ingress/
+│   └── ingress.yaml
+│
+├── deploy.sh
+└── README.md
+```
+
+---
+
+## 🧱 Stack technologique
+
+| Couche | Technologies |
+|--------|--------------|
+| Frontend | React/Angular, Nginx |
+| Backend | Java, Spring Boot, Spring Cloud |
+| Gateway | Spring Cloud Gateway |
+| Discovery | Netflix Eureka |
+| Sécurité | Keycloak (OAuth2/OIDC), JWT |
+| Base de données | PostgreSQL |
+| Cache | Redis |
+| Conteneurisation | Docker |
+| Orchestration | Kubernetes (Minikube) |
+
+---
+
+## 🔗 Flux de communication
+
+```
+┌────────┐     ┌──────────┐     ┌─────────────┐     ┌─────────────────┐
+│  User  │────▶│ Frontend │────▶│ API Gateway │────▶│  Microservices  │
+└────────┘     └──────────┘     └──────┬──────┘     └────────┬────────┘
+                                       │                     │
+                                       ▼                     ▼
+                                ┌─────────────┐      ┌──────────────┐
+                                │   Eureka    │      │  PostgreSQL  │
+                                │  (Discovery)│      │  Redis       │
+                                └─────────────┘      │  Keycloak    │
+                                                     └──────────────┘
+```
+
+---
+
+## ✅ Prérequis
+
+- Docker
+- Minikube
+- kubectl
+
+---
+
+## 🛠️ Installation
+
+1. Démarrer Minikube
+   ```bash
+   minikube start --memory=8192 --cpus=4
+   ```
+
+2. Charger les images dans Minikube
+   ```bash
+   minikube image load plateforme-eureka:latest
+   minikube image load plateforme-gateway:latest
+   minikube image load plateforme-frontend:latest
+   minikube image load plateforme-invoice:latest
+   minikube image load plateforme-notification:latest
+   minikube image load plateforme-payment:latest
+   minikube image load plateforme-signature:latest
+   minikube image load plateforme-subscription:latest
+   minikube image load plateforme-userauth:latest
+   ```
+
+3. Déployer la plateforme
+   ```bash
+   chmod +x deploy.sh
+   ./deploy.sh
+   ```
+
+---
+
+## 🧰 Commandes utiles
+
+Voir les pods
+```bash
+kubectl get pods -n plateforme
+```
+
+Voir les services
+```bash
+kubectl get svc -n plateforme
+```
+
+Voir les logs d'un pod
+```bash
+kubectl logs -f <nom-du-pod> -n plateforme
+```
+
+Accéder à un pod
+```bash
+kubectl exec -it <nom-du-pod> -n plateforme -- /bin/sh
+```
+
+Port-forward pour accès local
+```bash
+# Frontend
+kubectl port-forward svc/frontend 3001:80 -n plateforme
+
+# API Gateway
+kubectl port-forward svc/api-gateway 8080:8080 -n plateforme
+
+# Eureka
+kubectl port-forward svc/eureka-server 8761:8761 -n plateforme
+
+# Keycloak
+kubectl port-forward svc/keycloak 8180:8080 -n plateforme
+```
+
+Supprimer tout
+```bash
+kubectl delete namespace plateforme
+```
+
+---
+
+## 📋 Tableau récapitulatif des pods
+
+| Pod | Port | Fonction |
+|-----|------|----------|
+| frontend | 80 | Interface admin |
+| api-gateway | 8080 | Point d'entrée API |
+| eureka-server | 8761 | Service discovery |
+| user-auth-service | 8081 | Authentification |
+| invoice-service | 8082 | Factures |
+| payment-service | 8083 | Paiements |
+| subscription-service | 8084 | Abonnements |
+| notification-service | 8085 | Notifications |
+| signature-service | 8086 | Signatures |
+| postgresql | 5432 | Base de données |
+| redis | 6379 | Cache |
+| keycloak | 8080 | IAM/SSO |
+
+---
+
+## 📦 Total des composants
+
+- 1 Frontend
+- 1 API Gateway
+- 1 Service Discovery
+- 6 Microservices métier
+- 3 Infrastructure (PostgreSQL, Redis, Keycloak)
+- Total : 12 pods
+
+---
+
 ## 🚀 Gestion de Minikube
 
 ### Arrêter Minikube proprement
