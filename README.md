@@ -1,138 +1,323 @@
-# Plateforme de Facturation Électronique
+# Plateforme de Paiement Électronique - Guide Kubernetes
 
-Application microservices pour la gestion de facturation électronique avec génération PDF/XML, signatures numériques, paiements et notifications.
+## 📋 Table des matières
 
-## Architecture
+- [Gestion de Minikube](#gestion-de-minikube)
+- [Déploiement des pods](#déploiement-des-pods)
+- [Commandes de vérification](#commandes-de-vérification)
+- [Gestion des pods](#gestion-des-pods)
+- [Accès aux services](#accès-aux-services)
+- [Dépannage](#dépannage)
 
-- **Frontend**: React TypeScript
-- **Backend**: Microservices Spring Boot
-- **Base de données**: PostgreSQL
-- **Authentication**: Keycloak
-- **API Gateway**: Spring Cloud Gateway
-- **Conteneurisation**: Docker
-- **Orchestration**: Kubernetes
+---
 
-## Services
+## 🚀 Gestion de Minikube
 
-1. **Invoice Service** - Génération de factures PDF et XML UBL
-2. **Signature Service** - Service de signature numérique (mock)
-3. **Payment Service** - Traitement des paiements (mock CB, D17, QR)
-4. **Subscription Service** - Gestion des abonnements annuels
-5. **Notification Service** - Envoi de notifications email
-6. **User Auth Service** - Service d'authentification avec Keycloak
-7. **API Gateway** - Routage et sécurisation des requêtes
-
-## Technologies
-
-- Java 21
-- Spring Boot 3.x
-- Spring Cloud
-- React 18
-- TypeScript
-- Node.js 20
-- PostgreSQL
-- Keycloak
-- Docker
-- Kubernetes
-
-Note: Docker Compose requires the Docker daemon to be running (e.g. `sudo service docker start`).
-
-Note: Some services are placeholders until their source code is added; their Dockerfiles keep containers running for orchestration.
-
-## URLs d'accès
-
-Une fois les services démarrés avec `docker compose up`, vous pouvez accéder aux différents composants via ces URLs :
-
-- **Frontend (Application Web)**: http://localhost:3000
-  - Login demo (client-side): `admin@example.com` / `admin123!`
-- **API Gateway**: http://localhost:8080
-  - Point centralisé pour toutes les APIs REST
-  - Documentation OpenAPI: http://localhost:8080/webjars/springfox-swagger-ui/index.html
-- **Keycloak (Authentification)**: http://localhost:8081
-  - Administration: http://localhost:8081/admin
-  - Login admin: `admin` / `admin`
-- **Eureka (Service Registry)**: http://localhost:8761
-- **Config Server**: http://localhost:8888
-
-## Démarrage rapide
+### Arrêter Minikube proprement
 
 ```bash
-# Configuration automatique (recommandé)
-./setup.sh --auto-start
-
-# Construire tous les services
-docker compose build
-
-# Démarrer avec Docker Compose
-docker compose up -d
+minikube stop
 ```
 
-Pour le frontend en mode dev, lancez dans un autre terminal :
+Cette commande arrête tous les pods automatiquement, sauvegarde l'état du cluster et libère les ressources (CPU, RAM).
+
+### Démarrer Minikube
 
 ```bash
-cd frontend
-npm start
+minikube start
 ```
 
-Pour le frontend en mode prod :
+### Activer le provisionneur de stockage
 
 ```bash
-cd frontend
-npm run build
+minikube addons enable storage-provisioner
 ```
 
-Puis (si vous utilisez Docker) :
+### Autres commandes Minikube
+
+| Action | Commande |
+|--------|----------|
+| Arrêter | `minikube stop` |
+| Démarrer | `minikube start` |
+| Voir le statut | `minikube status` |
+| Accéder au dashboard | `minikube dashboard` |
+| Supprimer complètement | `minikube delete` |
+
+---
+
+## 📦 Déploiement des pods
+
+### Option 1 : Tout déployer en une seule commande
 
 ```bash
-# Utilise l'image runtime avec le build local (pas de npm ci dans Docker)
-docker build -f Dockerfile.runtime -t plateforme-frontend:latest .
-docker compose up -d --build frontend
+kubectl apply -f ~/plateforme_electronique/k8s/ --recursive
 ```
 
-## Next steps (pour relancer proprement)
-
-1. Rebuild des services gateway/eureka/invoice/payment:
+### Option 2 : Déployer service par service
 
 ```bash
-docker compose up -d --build api-gateway eureka-server invoice-service payment-service
+# Namespace (si vous en avez un)
+kubectl apply -f ~/plateforme_electronique/k8s/namespace.yaml
+
+# Base de données
+kubectl apply -f ~/plateforme_electronique/k8s/postgres/
+kubectl apply -f ~/plateforme_electronique/k8s/redis/
+
+# Infrastructure
+kubectl apply -f ~/plateforme_electronique/k8s/keycloak/
+kubectl apply -f ~/plateforme_electronique/k8s/eureka/
+
+# Services métier
+kubectl apply -f ~/plateforme_electronique/k8s/api-gateway/
+kubectl apply -f ~/plateforme_electronique/k8s/user-auth/
+kubectl apply -f ~/plateforme_electronique/k8s/payment/
+kubectl apply -f ~/plateforme_electronique/k8s/invoice/
+kubectl apply -f ~/plateforme_electronique/k8s/subscription/
+kubectl apply -f ~/plateforme_electronique/k8s/notification/
+kubectl apply -f ~/plateforme_electronique/k8s/signature/
+
+# Frontend
+kubectl apply -f ~/plateforme_electronique/k8s/frontend/
 ```
 
-2. Si les bases n’existent toujours pas (init script ne s’exécute qu’au 1er démarrage du volume):
+---
+
+## ✅ Commandes de vérification
+
+| Action | Commande |
+|--------|----------|
+| Voir tous les pods | `kubectl get pods` |
+| Voir les pods en temps réel | `kubectl get pods -w` |
+| Voir tous les pods (tous namespaces) | `kubectl get pods -A` |
+| Voir les services et leurs ports | `kubectl get svc` |
+| Voir les déploiements | `kubectl get deployments` |
+| Voir tout | `kubectl get all` |
+
+---
+
+## 🔄 Gestion des pods
+
+### Redémarrer un déploiement
 
 ```bash
-docker exec -it plateforme-db psql -U plateforme_user -c "CREATE DATABASE invoice_db;"
-docker exec -it plateforme-db psql -U plateforme_user -c "CREATE DATABASE payment_db;"
+kubectl rollout restart deployment <nom-du-deployment>
 ```
 
-3. Vérifier l’inscription Eureka: http://localhost:8761
-
-## Scaler des conteneurs Docker sans Kubernetes
-
-Il existe plusieurs méthodes pour scaler sans orchestrateur complexe.
-
-1. Docker Compose (le plus simple)
+Exemples :
 
 ```bash
-# Scaler un service à 3 instances
-docker-compose up -d --scale invoice-service=3
-
-# Scaler plusieurs services
-docker-compose up -d --scale invoice-service=3 --scale payment-service=2
+kubectl rollout restart deployment frontend
+kubectl rollout restart deployment api-gateway
+kubectl rollout restart deployment payment-service
 ```
 
-## Développement
-
-Chaque service est indépendant et peut être développé séparément :
+### Supprimer un pod (il sera recréé automatiquement)
 
 ```bash
-# Aller dans le répertoire d'un service
-cd services/invoice-service
-
-# Construire et exécuter
-mvn spring-boot:run
+kubectl delete pod <nom-du-pod>
 ```
 
-Etat actuel
+### Supprimer tous les pods
 
-- Frontend React minimal avec page `/login` et auth demo client-side.
-- invoice-service est buildable; les autres services sont des placeholders.
+```bash
+kubectl delete pods --all
+```
+
+### Supprimer tous les déploiements
+
+```bash
+kubectl delete deployments --all
+```
+
+---
+
+## 🌐 Accès aux services
+
+### Obtenir l'URL du frontend
+
+```bash
+minikube service frontend --url
+```
+
+### Obtenir l'URL d'un service spécifique
+
+```bash
+minikube service <nom-du-service> --url
+```
+
+### Liste des services exposés
+
+| Service | Port interne | Commande pour obtenir l'URL |
+|---------|--------------|----------------------------|
+| Frontend | 80 | `minikube service frontend --url` |
+| API Gateway | 8080 | `minikube service api-gateway --url` |
+| Eureka | 8761 | `minikube service eureka --url` |
+| Keycloak | 8080 | `minikube service keycloak --url` |
+
+---
+
+## 🔧 Dépannage
+
+### Voir les logs d'un pod
+
+```bash
+kubectl logs <nom-du-pod>
+```
+
+### Voir les logs en temps réel
+
+```bash
+kubectl logs -f <nom-du-pod>
+```
+
+### Voir les logs d'un déploiement
+
+```bash
+kubectl logs -l app=frontend
+kubectl logs -l app=api-gateway
+```
+
+### Accéder au shell d'un pod
+
+```bash
+kubectl exec -it <nom-du-pod> -- /bin/sh
+```
+
+### Décrire un pod (pour voir les erreurs)
+
+```bash
+kubectl describe pod <nom-du-pod>
+```
+
+### Vérifier les événements du cluster
+
+```bash
+kubectl get events --sort-by='.lastTimestamp'
+```
+
+---
+
+## 📊 Architecture des services
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                        FRONTEND                              │
+│                    (Nginx - port 80)                         │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                      API GATEWAY                             │
+│                    (Spring - port 8080)                      │
+└─────────────────────────────────────────────────────────────┘
+                              │
+        ┌─────────────────────┼─────────────────────┐
+        ▼                     ▼                     ▼
+┌───────────────┐   ┌───────────────┐   ┌───────────────┐
+│  User Auth    │   │   Payment     │   │   Invoice     │
+│  Service      │   │   Service     │   │   Service     │
+└───────────────┘   └───────────────┘   └───────────────┘
+        │                     │                     │
+        ▼                     ▼                     ▼
+┌───────────────┐   ┌───────────────┐   ┌───────────────┐
+│ Subscription  │   │ Notification  │   │  Signature    │
+│  Service      │   │   Service     │   │   Service     │
+└───────────────┘   └───────────────┘   └───────────────┘
+                              │
+        ┌─────────────────────┼─────────────────────┐
+        ▼                     ▼                     ▼
+┌───────────────┐   ┌───────────────┐   ┌───────────────┐
+│  PostgreSQL   │   │    Redis      │   │   Keycloak    │
+│  (port 5432)  │   │  (port 6379)  │   │  (port 8080)  │
+└───────────────┘   └───────────────┘   └───────────────┘
+```
+
+---
+
+## 🔁 Workflow complet
+
+### Démarrage complet
+
+```bash
+# 1. Démarrer Minikube
+minikube start
+
+# 2. Configurer Docker pour utiliser Minikube (si rebuild nécessaire)
+eval $(minikube docker-env)
+
+# 3. Déployer tous les services
+kubectl apply -f ~/plateforme_electronique/k8s/ --recursive
+
+# 4. Vérifier que tout est en cours d'exécution
+kubectl get pods -w
+
+# 5. Obtenir l'URL du frontend
+minikube service frontend --url
+```
+
+### Arrêt complet
+
+```bash
+# Arrêter Minikube (arrête tous les pods)
+minikube stop
+```
+
+---
+
+## 📝 Notes importantes
+
+1. **Persistence des données** : Les données PostgreSQL et Redis sont stockées dans des PersistentVolumes. Elles survivent aux redémarrages de pods mais pas à `minikube delete`.
+
+2. **Images Docker** : Si vous modifiez le code, reconstruisez les images dans le contexte Minikube :
+   ```bash
+   eval $(minikube docker-env)
+   docker build -t <nom-image>:latest <chemin>
+   kubectl rollout restart deployment <nom>
+   ```
+
+   Pour le frontend (build local sans npm dans Docker) :
+   ```bash
+   cd frontend
+   npm ci
+   npm run build
+   eval $(minikube docker-env)
+   docker build -f Dockerfile.runtime -t plateforme-frontend:latest .
+   kubectl rollout restart deployment frontend
+   ```
+
+3. **Ressources** : Minikube utilise les ressources de votre machine. Ajustez si nécessaire :
+   ```bash
+   minikube start --cpus=2 --memory=3072
+   ```
+### ou bien simplement
+
+   ```bash
+   minikube start --driver=docker
+   ```
+
+4. **Frontend** : utilisez l'URL Minikube (`minikube service frontend --url`) pour tester l'API.
+   `serve -s build` ne proxy pas `/api` et affichera un mode hors-ligne.
+
+---
+
+## 🛠️ Dépannage rapide (frontend)
+
+1. **Pas de données sur le dashboard** :
+   - Vérifiez que l'API répond depuis l'URL Minikube :
+     ```bash
+     curl "$(minikube service frontend --url)/api/payments"
+     curl "$(minikube service frontend --url)/api/invoices?ownerUserId=11111111-1111-1111-1111-111111111111&page=0&size=10"
+     ```
+   - Si `/api/invoices` renvoie `400`, il manque le paramètre `ownerUserId`.
+
+2. **Erreur "Unable to load data from the API Gateway"** :
+   - Assurez-vous d'ouvrir `http://192.168.49.2:30111` (pas `localhost:3000`).
+   - Faites un hard refresh (Ctrl+Shift+R) pour éviter un bundle en cache.
+
+3. **Reconstruire le frontend pour K8s** :
+   ```bash
+   ./build-frontend-k8s.sh
+   ```
+---
+
+*Documentation générée pour la Plateforme de Paiement Électronique*
